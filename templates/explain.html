@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Code Explanation | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fc;
+            color: #17213b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(20,30,60,0.05);
+        }
+
+        .logo {
+            color: #5145d8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #17213b;
+        }
+
+        .back-link {
+            color: #5145d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #788197;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .editor-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e9ecf5;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(30,40,80,0.04);
+        }
+
+        .editor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+        }
+
+        .editor-heading h3 {
+            font-size: 16px;
+        }
+
+        .python-label {
+            background: #eef5ff;
+            color: #3266a8;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            resize: vertical;
+            padding: 20px;
+            border: 1px solid #dfe3ef;
+            border-radius: 11px;
+            background: #151c2e;
+            color: #e7eaff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7163e9;
+            box-shadow: 0 0 0 3px rgba(113,99,233,0.12);
+        }
+
+        textarea::placeholder {
+            color: #8791a8;
+        }
+
+        .hint {
+            color: #8992a6;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #5145d8, #7566ed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(81,69,216,0.25);
+        }
+
+        .error-message {
+            max-width: 950px;
+            width: 90%;
+            margin: 20px auto 0;
+            color: #c62828;
+            background: #fff0f0;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            h1 {
+                font-size: 25px;
+            }
+
+            .editor-card {
+                padding: 17px;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% if error_message %}
+<div class="error-message">
+    {{ error_message }}
+</div>
+{% endif %}
+
+<header>
+    <a href="/" class="logo">CodePilot <span>AI.</span></a>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="tag">✦ AI CODE EXPLANATION</div>
+
+    <h1>Understand Your Python Code</h1>
+
+    <p class="description">
+        Confused about how your code works?
+        Let AI explain your Python program step by step
+        in simple and beginner-friendly language.
+    </p>
+
+    <div class="editor-card">
+
+        <div class="editor-heading">
+            <h3>Enter Your Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <form action="{{ url_for('explain') }}" method="POST">
+
+            <textarea
+                id="code"
+                name="code"
+                placeholder="Paste your Python code here..."
+                required>{{ code or '' }}</textarea>
+
+            <p class="hint">
+                Supported language: Python only.
+                Paste your code to get an AI explanation.
+            </p>
+
+            <div class="button-row">
+                <button type="submit">
+                    ✦ Explain My Code →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if explanation %}
+    <div class="editor-card" style="margin-top: 25px;">
+
+        <h2 style="margin-bottom: 18px;">
+            ✦ AI Generated Explanation
+        </h2>
+
+        <div style="
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 14px;
+            color: #34405b;
+        ">{{ explanation }}</div>
+
+    </div>
+    {% endif %}
+
+
+</main>
+
+<footer>
+    CodePilot AI | AI-Powered Python Code Analysis & Automation Platform
+</footer>
+
+</body>
+</html>

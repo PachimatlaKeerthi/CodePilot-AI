@@ -1,0 +1,554 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Code Correction | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fc;
+            color: #17213b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(20,30,60,0.05);
+        }
+
+        .logo {
+            color: #5145d8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #17213b;
+        }
+
+        .back-link {
+            color: #5145d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #788197;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .editor-card, .result-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e9ecf5;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(30,40,80,0.04);
+            margin-bottom: 25px;
+        }
+
+        .editor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+        }
+
+        .editor-heading h3 {
+            font-size: 16px;
+        }
+
+        .python-label {
+            background: #eef5ff;
+            color: #3266a8;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            resize: vertical;
+            padding: 20px;
+            border: 1px solid #dfe3ef;
+            border-radius: 11px;
+            background: #151c2e;
+            color: #e7eaff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7163e9;
+            box-shadow: 0 0 0 3px rgba(113,99,233,0.12);
+        }
+
+        textarea::placeholder {
+            color: #8791a8;
+        }
+
+        .hint {
+            color: #8992a6;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #5145d8, #7566ed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(81,69,216,0.25);
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .result-card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .success-label {
+            display: inline-block;
+            color: #168b68;
+            background: #e9f8f1;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        .result-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-heading h3 {
+            font-size: 15px;
+        }
+
+        .result-code {
+            width: 100%;
+            min-height: 180px;
+            background: #151c2e;
+            color: #d9e3ff;
+            border: 1px solid #29324b;
+            border-radius: 11px;
+            padding: 20px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            resize: vertical;
+            outline: none;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .copy-button {
+            background: #5145d8;
+        }
+
+        .download-button {
+            background: #168b68;
+        }
+
+        .result-content {
+            background: #f5f7fc;
+            border: 1px solid #e5e8f1;
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .changes-card {
+            margin-top: 25px;
+            background: #f5f7fc;
+            border: 1px solid #e5e8f1;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .changes-card h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .changes-card p {
+            font-size: 14px;
+            color: #68738b;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .note {
+            margin-top: 18px;
+            padding: 13px;
+            background: #fff8e8;
+            border: 1px solid #f4e3b8;
+            border-radius: 9px;
+            color: #8a641e;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .copy-status {
+            font-size: 12px;
+            color: #168b68;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            h1 {
+                font-size: 25px;
+            }
+
+            .editor-card, .result-card {
+                padding: 17px;
+            }
+
+            .button-row button,
+            .result-actions button {
+                width: 100%;
+            }
+
+            .result-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo">CodePilot <span>AI.</span></a>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="tag">✦ AI CODE CORRECTION</div>
+
+    <h1>Improve Your Python Code with AI</h1>
+
+    <p class="description">
+        Have coding errors or want to improve your program?
+        Paste your Python code below. CodePilot AI will try to
+        identify supported errors and suggest corrections.
+    </p>
+
+    {% if error_message %}
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="editor-card">
+
+        <div class="editor-heading">
+            <h3>Enter Your Python Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <form action="{{ url_for('fix') }}" method="POST">
+
+            <textarea
+                id="code"
+                name="code"
+                placeholder="Paste your Python code here...
+
+Example:
+
+def add(a, b)
+    return a + b
+
+You can paste code with errors too."
+                required>{{ code or '' }}</textarea>
+
+            <p class="hint">
+                Paste your complete Python program, even if it contains errors.
+            </p>
+
+            <div class="button-row">
+                <button type="submit">
+                    ⚡ Fix My Code with AI →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if fixed_code %}
+
+    <div class="result-card">
+
+        <div class="success-label">
+            ✓ Correction Report Generated
+        </div>
+
+        <h2>⚡ AI Code Correction Result</h2>
+
+        <div class="result-heading">
+            <h3>Corrected Python Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <textarea
+            id="correctedCode"
+            class="result-code"
+            readonly
+            spellcheck="false"
+        ></textarea>
+
+        <div class="result-actions">
+            <button
+                type="button"
+                class="copy-button"
+                onclick="copyCorrectedCode()">
+                📋 Copy Corrected Code
+            </button>
+
+            <button
+                type="button"
+                class="download-button"
+                onclick="downloadCorrectedCode()">
+                ⬇ Download .py File
+            </button>
+        </div>
+
+        <p id="copyStatus" class="copy-status"></p>
+
+        <div class="changes-card">
+            <h3>📝 Changes Made</h3>
+            <p id="changesText"></p>
+        </div>
+
+        <div class="note" id="correctionNote">
+            Always review and test corrected code before using it.
+            AI-generated corrections may not fix every logical or runtime error.
+        </div>
+
+        <div style="display:none;" id="fullReport">{{ fixed_code }}</div>
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    CodePilot AI | AI-Powered Python Code Analysis & Automation Platform
+</footer>
+
+{% if fixed_code %}
+
+<script>
+    const report = document.getElementById("fullReport").textContent.trim();
+
+    const codeMarker = "Corrected Python Code:";
+    const changesMarker = "Changes Made:";
+    const noteMarker = "Note:";
+
+    const codeStart = report.indexOf(codeMarker);
+    const changesStart = report.indexOf(changesMarker);
+    const noteStart = report.indexOf(noteMarker);
+
+    const correctedCodeElement = document.getElementById("correctedCode");
+    const changesElement = document.getElementById("changesText");
+    const noteElement = document.getElementById("correctionNote");
+
+    let correctedCode = "";
+    let changes = "";
+    let note = "";
+
+    if (codeStart !== -1 && changesStart > codeStart) {
+
+        correctedCode = report.substring(
+            codeStart + codeMarker.length,
+            changesStart
+        ).trim();
+
+        correctedCode = correctedCode
+            .replace(/^```(?:python)?\s*/i, "")
+            .replace(/\s*```$/, "")
+            .trim();
+
+        const changesEnd =
+            noteStart > changesStart ? noteStart : report.length;
+
+        changes = report.substring(
+            changesStart + changesMarker.length,
+            changesEnd
+        ).trim();
+
+        if (noteStart > changesStart) {
+            note = report.substring(
+                noteStart + noteMarker.length
+            ).trim();
+        }
+
+    } else {
+        // Handle unsuccessful local correction reports.
+        correctedCode = "";
+        changes = report.replace(
+            "LOCAL PYTHON CODE CORRECTION REPORT",
+            ""
+        ).trim();
+
+        note = "No corrected code was generated. Please review the error and original Python code.";
+    }
+
+    correctedCodeElement.value = correctedCode;
+
+    changesElement.textContent =
+        changes || "No change details were provided.";
+
+    if (note) {
+        noteElement.textContent = note;
+    }
+
+    async function copyCorrectedCode() {
+        const code = correctedCodeElement.value;
+        const status = document.getElementById("copyStatus");
+
+        if (!code.trim()) {
+            status.textContent = "No corrected code is available.";
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(code);
+            status.textContent = "✓ Corrected code copied successfully!";
+        } catch (error) {
+            correctedCodeElement.focus();
+            correctedCodeElement.select();
+
+            const copied = document.execCommand("copy");
+
+            status.textContent = copied
+                ? "✓ Corrected code copied successfully!"
+                : "Copy failed. Please copy manually.";
+        }
+    }
+
+    function downloadCorrectedCode() {
+        const code = correctedCodeElement.value;
+
+        if (!code.trim()) {
+            alert("No corrected code is available to download.");
+            return;
+        }
+
+        const blob = new Blob([code], {
+            type: "text/x-python;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "corrected_code.py";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+{% endif %}
+
+</body>
+</html>
+```

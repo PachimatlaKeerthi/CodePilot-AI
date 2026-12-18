@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Code Complexity Analyzer | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f6ff;
+            color: #20213a;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(30, 30, 70, 0.06);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #5946d8;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #5946d8;
+            font-weight: 600;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeebff;
+            color: #5946d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #777891;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 25px rgba(40, 40, 90, 0.06);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 18px;
+            border: 1px solid #deddf0;
+            border-radius: 10px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+            background: #fbfbff;
+        }
+
+        textarea:focus {
+            border-color: #7865e8;
+            box-shadow: 0 0 0 3px rgba(120, 101, 232, 0.1);
+        }
+
+        button {
+            margin-top: 18px;
+            background: linear-gradient(135deg, #6754df, #4269dc);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.92;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            background: #f7f6ff;
+            border: 1px solid #e9e6ff;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .metric p {
+            color: #777891;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .metric h3 {
+            font-size: 25px;
+            color: #5946d8;
+        }
+
+        .rating {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #e6f8ed;
+            color: #18864b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #eeeef5;
+            font-size: 14px;
+        }
+
+        th {
+            color: #5946d8;
+            background: #f7f6ff;
+        }
+
+        .suggestions {
+            padding-left: 22px;
+            line-height: 2;
+            color: #55566e;
+        }
+
+        .success-message {
+            background: #eaf9f0;
+            color: #18864b;
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #88889b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CodePilot AI.</div>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <span class="tag">PYTHON ONLY · CODE QUALITY</span>
+
+    <h1>Code Complexity Analyzer</h1>
+
+    <p class="subtitle">
+        Analyze your Python program's complexity, maintainability,
+        functions, classes and code structure using Radon.
+    </p>
+
+    {% if error_message %}
+        <div class="error">{{ error_message }}</div>
+    {% endif %}
+
+    <section class="card">
+
+        <h2>Enter Your Python Code</h2>
+
+        <form method="POST" action="{{ url_for('complexity') }}">
+
+            <textarea
+                name="code"
+                placeholder="Paste your Python code here..."
+                required>{{ code }}</textarea>
+
+            <button type="submit">
+                Analyze Code Complexity
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if result %}
+
+        {% if result.success %}
+
+            <div class="success-message">
+                Complexity analysis completed successfully!
+            </div>
+
+            <section class="card">
+
+                <h2>Code Metrics Overview</h2>
+
+                <div class="metrics">
+
+                    <div class="metric">
+                        <p>Lines of Code</p>
+                        <h3>{{ result.lines_of_code }}</h3>
+                    </div>
+
+                    <div class="metric">
+                        <p>Logical Lines</p>
+                        <h3>{{ result.logical_lines }}</h3>
+                    </div>
+
+                    <div class="metric">
+                        <p>Blank Lines</p>
+                        <h3>{{ result.blank_lines }}</h3>
+                    </div>
+
+                    <div class="metric">
+                        <p>Comment Lines</p>
+                        <h3>{{ result.comment_lines }}</h3>
+                    </div>
+
+                    <div class="metric">
+                        <p>Function Count</p>
+                        <h3>{{ result.function_count }}</h3>
+                    </div>
+
+                    <div class="metric">
+                        <p>Class Count</p>
+                        <h3>{{ result.class_count }}</h3>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Complexity Results</h2>
+
+                <div class="metrics">
+
+                    <div class="metric">
+                        <p>Average Cyclomatic Complexity</p>
+                        <h3>{{ result.average_complexity }}</h3>
+                        <span class="rating">
+                            {{ result.complexity_rating }}
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <p>Maintainability Index</p>
+                        <h3>{{ result.maintainability_index }}</h3>
+                        <span class="rating">
+                            {{ result.maintainability_rating }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Function and Class Details</h2>
+
+                {% if result.blocks %}
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Complexity</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for block in result.blocks %}
+                                    <tr>
+                                        <td>{{ block.name }}</td>
+                                        <td>
+                                            {% if block.type == "F" %}
+                                                Function
+                                            {% elif block.type == "C" %}
+                                                Class
+                                            {% else %}
+                                                {{ block.type }}
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ block.complexity }}</td>
+                                        <td>{{ block.rating }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <p>No functions or classes were detected.</p>
+
+                {% endif %}
+
+            </section>
+
+            <section class="card">
+
+                <h2>Code Improvement Suggestions</h2>
+
+                <ul class="suggestions">
+                    {% for suggestion in result.suggestions %}
+                        <li>{{ suggestion }}</li>
+                    {% endfor %}
+                </ul>
+
+            </section>
+
+        {% else %}
+
+            <div class="error">
+                {{ result.error }}
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</main>
+
+<footer>
+    CodePilot AI · Python Code Analysis and Automation Platform
+</footer>
+
+</body>
+</html>
+

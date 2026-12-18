@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Automatic Test Execution | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fc;
+            color: #17213b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(20,30,60,0.05);
+        }
+
+        .logo {
+            color: #5145d8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #17213b;
+        }
+
+        .back-link {
+            color: #5145d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #788197;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .editor-card,
+        .result-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e9ecf5;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(30,40,80,0.04);
+            margin-bottom: 25px;
+        }
+
+        .editor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+        }
+
+        .editor-heading h3 {
+            font-size: 16px;
+        }
+
+        .python-label {
+            background: #eef5ff;
+            color: #3266a8;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            resize: vertical;
+            padding: 20px;
+            border: 1px solid #dfe3ef;
+            border-radius: 11px;
+            background: #151c2e;
+            color: #e7eaff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7163e9;
+            box-shadow: 0 0 0 3px rgba(113,99,233,0.12);
+        }
+
+        textarea::placeholder {
+            color: #8791a8;
+        }
+
+        .hint {
+            color: #8992a6;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #5145d8, #7566ed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(81,69,216,0.25);
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .result-card h2 {
+            font-size: 20px;
+            margin-bottom: 17px;
+        }
+
+        .result-card h3 {
+            font-size: 16px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        pre {
+            display: block;
+            width: 100%;
+            background: #151c2e;
+            color: #e7eaff;
+            padding: 20px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            overflow-wrap: anywhere;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            tab-size: 4;
+        }
+
+        pre code {
+            display: block;
+            white-space: pre-wrap;
+            font-family: inherit;
+            line-height: inherit;
+        }
+
+        .explanation {
+            background: #f0efff;
+            color: #30365c;
+            border: 1px solid #e0ddff;
+            line-height: 1.8;
+            font-family: 'Inter', sans-serif;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .local-explanation {
+            background: #f8f9ff;
+            border: 1px solid #e5e8f5;
+            border-radius: 11px;
+            padding: 17px;
+            margin-top: 15px;
+        }
+
+        .local-explanation h4 {
+            color: #5145d8;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .local-explanation p {
+            color: #59647b;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .test-explanation-item {
+            background: #ffffff;
+            border: 1px solid #e5e8f1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .test-explanation-item h4 {
+            font-size: 14px;
+            margin-bottom: 9px;
+            color: #30365c;
+        }
+
+        .test-explanation-item p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #68738a;
+            margin-top: 5px;
+        }
+
+        .test-explanation-item code {
+            background: #eeedff;
+            color: #5145d8;
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-family: Consolas, monospace;
+        }
+
+        .pytest-report {
+    width: 100%;
+    max-height: 500px;
+    overflow: auto;
+    padding: 18px;
+    margin-top: 12px;
+    background: #151c2e;
+    color: #e7eaff;
+    border: 1px solid #29334c;
+    border-radius: 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+.pytest-line {
+    display: block;
+    min-height: 1.7em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .summary-card {
+            padding: 22px;
+            border-radius: 12px;
+            background: #f5f7fc;
+            border: 1px solid #e9ecf5;
+        }
+
+        .summary-card h2 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .summary-card p {
+            font-size: 13px;
+            color: #788197;
+        }
+
+        .passed {
+            background: #ecfdf3;
+            border-color: #c7f0d5;
+            color: #16834a;
+        }
+
+        .failed {
+            background: #fff0f0;
+            border-color: #ffd1d1;
+            color: #c62828;
+        }
+
+        .percentage {
+            background: #eef5ff;
+            border-color: #d6e6ff;
+            color: #3266a8;
+        }
+
+        .status-success {
+            color: #16834a;
+            background: #ecfdf3;
+            padding: 12px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .status-error {
+            color: #c62828;
+            background: #fff0f0;
+            padding: 12px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            border: 1px solid #e5e8f1;
+            padding: 13px;
+            text-align: left;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #eeedff;
+            color: #5145d8;
+        }
+
+        .status-passed {
+            color: #16834a !important;
+            font-weight: 700;
+        }
+
+        .status-failed {
+            color: #c62828 !important;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 700px) {
+            h1 {
+                font-size: 25px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .editor-card,
+            .result-card {
+                padding: 17px;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+        }
+
+        @media(max-width: 400px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo">CodePilot <span>AI.</span></a>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="tag">✦ AUTOMATIC TEST EXECUTION</div>
+
+    <h1>Generate and Run Python Tests</h1>
+
+    <p class="description">
+        Automatically generate test cases, execute them
+        and check whether your Python program works correctly.
+        View passed tests, failed tests and expected versus actual results.
+    </p>
+
+    {% if error_message %}
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="editor-card">
+
+        <div class="editor-heading">
+            <h3>Enter Your Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <form action="{{ url_for('execute_tests') }}" method="POST">
+
+            <textarea
+                name="code"
+                id="code"
+                placeholder="Paste your Python code here..."
+                required>{{ code or '' }}</textarea>
+
+            <p class="hint">
+                Supported language: Python only.
+                Tests are generated and executed using pytest.
+            </p>
+
+            <div class="button-row">
+                <button type="submit">
+                    ▶ Generate and Run Tests →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if test_code %}
+
+    <div class="result-card">
+
+        <h2>☷ Generated Test Code</h2>
+
+        <p class="hint" style="margin-bottom: 12px;">
+            These are the Python test functions generated for your program.
+        </p>
+
+        <pre><code>{{ test_code }}</code></pre>
+
+        <h3>✦ Beginner-Friendly Test Explanation</h3>
+
+        {% if test_explanation %}
+            <pre class="explanation">{{ test_explanation }}</pre>
+        {% endif %}
+
+        {% if test_explanations %}
+
+            <div class="local-explanation">
+
+                <h4>What Does Each Test Check?</h4>
+
+                <p>
+                    CodePilot AI explains the function calls,
+                    input values and test results below.
+                </p>
+
+                {% for test in test_explanations %}
+
+                    <div class="test-explanation-item">
+
+                        <h4>{{ loop.index }}. {{ test.test_name }}</h4>
+
+                        <p>
+                            <strong>Function called:</strong>
+                            <code>{{ test.function_call }}</code>
+                        </p>
+
+                        <p>
+                            <strong>Input values:</strong>
+                            {{ test.input_values }}
+                        </p>
+
+                        <p>
+                            <strong>Expected result:</strong>
+                            {{ test.expected }}
+                        </p>
+
+                        <p>
+                            <strong>Actual result:</strong>
+                            {{ test.actual }}
+                        </p>
+
+                        {% if test.status == "Passed" %}
+
+                            <p class="status-passed">
+                                ✓ Passed
+                            </p>
+
+                        {% else %}
+
+                            <p class="status-failed">
+                                ✗ Failed
+                            </p>
+
+                        {% endif %}
+
+                        <p>{{ test.meaning }}</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    {% if result %}
+
+    <div class="result-card">
+
+        <h2>📊 Test Execution Summary</h2>
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <h2>{{ result.total }}</h2>
+                <p>Total Tests</p>
+            </div>
+
+            <div class="summary-card passed">
+                <h2>{{ result.passed }}</h2>
+                <p>Passed Tests</p>
+            </div>
+
+            <div class="summary-card failed">
+                <h2>{{ result.failed }}</h2>
+                <p>Failed Tests</p>
+            </div>
+
+            <div class="summary-card percentage">
+                <h2>{{ result.percentage }}%</h2>
+                <p>Success Percentage</p>
+            </div>
+
+        </div>
+
+        <h3>Test Execution Status</h3>
+
+        {% if result.failed == 0 and result.errors == 0 and result.skipped == 0 and result.total > 0 %}
+
+            <p class="status-success">
+                ✓ All Tests Passed!
+            </p>
+
+        {% elif result.passed > 0 %}
+
+            <p class="status-error">
+                ⚠ Some tests did not complete successfully.
+                Check the test report below.
+            </p>
+
+        {% else %}
+
+            <p class="status-error">
+                ✗ Tests could not be completed successfully.
+                Check the detailed test report below.
+            </p>
+
+        {% endif %}
+
+        <h3>Expected Output vs Actual Output</h3>
+
+        {% if result.test_results %}
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Name</th>
+                        <th>Expected Output</th>
+                        <th>Actual Output</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for test in result.test_results %}
+
+                    <tr>
+                        <td>{{ test.test_name }}</td>
+                        <td>{{ test.expected }}</td>
+                        <td>{{ test.actual }}</td>
+
+                        <td>
+                            {% if test.status == "Passed" %}
+                                <span class="status-passed">Passed</span>
+                            {% else %}
+                                <span class="status-failed">Failed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p>
+                Individual test results are not available.
+                Please check the detailed test report below.
+            </p>
+
+        {% endif %}
+
+       <h3>Detailed Test Report</h3>
+
+<div class="pytest-report">
+    {% for line in result.output.splitlines() %}
+        <div class="pytest-line">{{ line if line else ' ' }}</div>
+    {% endfor %}
+</div>
+    {% endif %}
+
+</main>
+
+<footer>
+    CodePilot AI | AI-Powered Python Code Analysis & Automation Platform
+</footer>
+
+</body>
+</html>

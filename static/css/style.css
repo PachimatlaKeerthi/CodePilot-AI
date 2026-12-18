@@ -1,0 +1,368 @@
+
+/* =====================================
+   CODEPILOT AI - COMMON STYLESHEET
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', Arial, sans-serif;
+    background: #f5f6fc;
+    color: #17213b;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* =====================================
+   PAGE CONTAINER
+===================================== */
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e7e9f2;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(30, 40, 80, 0.05);
+}
+
+/* =====================================
+   HEADINGS
+===================================== */
+
+h1 {
+    color: #242b64;
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+h2 {
+    color: #303b75;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+h3 {
+    color: #303b75;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #68738a;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+header {
+    background: #ffffff;
+    padding: 17px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(20, 30, 60, 0.05);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: #5145d8;
+}
+
+/* =====================================
+   TEXTAREA / CODE EDITOR
+===================================== */
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 200px;
+    padding: 16px;
+    border: 1px solid #dfe2ed;
+    border-radius: 10px;
+    background: #171b2e;
+    color: #e5e7ff;
+    font-size: 14px;
+    font-family: Consolas, monospace;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #7565e8;
+    box-shadow: 0 0 0 3px rgba(102, 85, 223, 0.12);
+}
+
+label {
+    display: block;
+    color: #303b75;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button,
+.analyze-btn,
+.start-btn {
+    display: inline-block;
+    padding: 12px 23px;
+    border: none;
+    border-radius: 8px;
+    background: #5145d8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+button:hover,
+.analyze-btn:hover,
+.start-btn:hover {
+    background: #3e35b5;
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   FORMS
+===================================== */
+
+form {
+    width: 100%;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dfe2ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #17213b;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #7565e8;
+    box-shadow: 0 0 0 3px rgba(102, 85, 223, 0.10);
+}
+
+/* =====================================
+   RESULT SECTIONS
+===================================== */
+
+.result,
+.result-box,
+.result-section {
+    width: 100%;
+    margin-top: 25px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e5e7f0;
+    border-radius: 12px;
+}
+
+.result h2,
+.result-box h2,
+.result-section h2 {
+    color: #303b75;
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   CODE OUTPUT
+===================================== */
+
+pre,
+code {
+    font-family: Consolas, monospace;
+}
+
+pre {
+    width: 100%;
+    overflow-x: auto;
+    padding: 18px;
+    background: #171b2e;
+    color: #e5e7ff;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   LINKS
+===================================== */
+
+a {
+    color: #5145d8;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* =====================================
+   ERROR AND SUCCESS MESSAGES
+===================================== */
+
+.error,
+.error-message {
+    padding: 14px 16px;
+    margin: 15px 0;
+    border-radius: 8px;
+    background: #fff0f0;
+    color: #c62828;
+    border: 1px solid #ffd3d3;
+    font-size: 13px;
+}
+
+.success,
+.success-message {
+    padding: 14px 16px;
+    margin: 15px 0;
+    border-radius: 8px;
+    background: #ecfdf3;
+    color: #16804a;
+    border: 1px solid #c7f0d6;
+    font-size: 13px;
+}
+
+/* =====================================
+   TABLES
+===================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: #ffffff;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #e5e7f0;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #eeedff;
+    color: #39318e;
+    font-weight: 700;
+}
+
+tr:nth-child(even) {
+    background: #fafaff;
+}
+
+/* =====================================
+   BACK TO DASHBOARD
+===================================== */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #5145d8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #9299aa;
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+    .container {
+        width: 94%;
+        padding: 22px 17px;
+        margin: 20px auto;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    textarea {
+        min-height: 180px;
+    }
+
+    button,
+    .analyze-btn,
+    .start-btn {
+        max-width: 100%;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 18px 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    button,
+    .analyze-btn,
+    .start-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

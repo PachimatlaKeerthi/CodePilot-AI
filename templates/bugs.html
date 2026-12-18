@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Bug Detection | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fc;
+            color: #17213b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(20,30,60,0.05);
+        }
+
+        .logo {
+            color: #5145d8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #17213b;
+        }
+
+        .back-link {
+            color: #5145d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #788197;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .editor-card, .result-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e9ecf5;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(30,40,80,0.04);
+            margin-bottom: 25px;
+        }
+
+        .editor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+        }
+
+        .editor-heading h3 {
+            font-size: 16px;
+        }
+
+        .python-label {
+            background: #eef5ff;
+            color: #3266a8;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            resize: vertical;
+            padding: 20px;
+            border: 1px solid #dfe3ef;
+            border-radius: 11px;
+            background: #151c2e;
+            color: #e7eaff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7163e9;
+            box-shadow: 0 0 0 3px rgba(113,99,233,0.12);
+        }
+
+        textarea::placeholder {
+            color: #8791a8;
+        }
+
+        .hint {
+            color: #8992a6;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #5145d8, #7566ed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(81,69,216,0.25);
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .result-card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-box {
+            padding: 16px;
+            border-radius: 11px;
+            margin-bottom: 18px;
+            background: #f3f1ff;
+            border: 1px solid #ded9ff;
+        }
+
+        .status-box.warning {
+            background: #fff8e8;
+            border-color: #f4dfaa;
+        }
+
+        .status-box.success {
+            background: #effaf3;
+            border-color: #ccebd5;
+        }
+
+        .status-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .status-description {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #586176;
+        }
+
+        .report-section {
+            background: #fafbff;
+            border: 1px solid #e7eaf3;
+            padding: 18px;
+            border-radius: 11px;
+            margin-top: 15px;
+        }
+
+        .report-section h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: #343d59;
+        }
+
+        .report-section p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #626d83;
+            overflow-wrap: anywhere;
+        }
+
+        .issue-item {
+            background: white;
+            border: 1px solid #f1dfb8;
+            border-left: 4px solid #e5a52b;
+            border-radius: 8px;
+            padding: 13px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .suggestion-box {
+            background: #f1f0ff;
+            border: 1px solid #dedaff;
+            padding: 15px;
+            border-radius: 9px;
+            color: #5145a8;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .original-report {
+            margin-top: 20px;
+        }
+
+        .original-report summary {
+            cursor: pointer;
+            color: #5145d8;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .original-report pre {
+            margin-top: 12px;
+            padding: 15px;
+            background: #151c2e;
+            color: #e7eaff;
+            border-radius: 9px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            h1 {
+                font-size: 25px;
+            }
+
+            .editor-card, .result-card {
+                padding: 17px;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+
+            header {
+                padding: 16px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo">CodePilot <span>AI.</span></a>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="tag">✦ AI BUG DETECTION</div>
+
+    <h1>Find Bugs in Your Python Code</h1>
+
+    <p class="description">
+        Find possible logical errors, coding mistakes and runtime risks
+        in your Python program with AI-powered analysis.
+    </p>
+
+    {% if error_message %}
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="editor-card">
+
+        <div class="editor-heading">
+            <h3>Enter Your Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <form action="{{ url_for('bugs') }}" method="POST">
+
+            <textarea
+                id="code"
+                name="code"
+                placeholder="Paste your Python code here..."
+                required>{{ code or '' }}</textarea>
+
+            <p class="hint">
+                Supported language: Python only.
+                Paste your code to detect possible bugs.
+            </p>
+
+            <div class="button-row">
+                <button type="submit">
+                    🐞 Detect Bugs with AI →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if bug_report %}
+
+    <div class="result-card">
+
+        <h2>🐞 Python Bug Detection Results</h2>
+        <div id="formattedResults"></div>
+
+        <details class="original-report">
+            <summary>View Complete Detection Report</summary>
+            <pre id="originalReport">{{ bug_report }}</pre>
+        </details>
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    CodePilot AI | AI-Powered Python Code Analysis & Automation Platform
+</footer>
+
+{% if bug_report %}
+<script>
+    const report = document.getElementById("originalReport").textContent;
+    const output = document.getElementById("formattedResults");
+
+    function addSection(title, content) {
+        const section = document.createElement("div");
+        section.className = "report-section";
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = content;
+
+        section.appendChild(heading);
+        section.appendChild(paragraph);
+        output.appendChild(section);
+    }
+
+    const statusMatch = report.match(/Status:\s*(.*)/i);
+    const status = statusMatch ? statusMatch[1].trim() : "Analysis completed";
+
+    const statusBox = document.createElement("div");
+
+    if (/syntax error|potential issues/i.test(status)) {
+        statusBox.className = "status-box warning";
+    } else {
+        statusBox.className = "status-box success";
+    }
+
+    const statusTitle = document.createElement("div");
+    statusTitle.className = "status-title";
+    statusTitle.textContent = "Analysis Status: " + status;
+
+    const statusDescription = document.createElement("div");
+    statusDescription.className = "status-description";
+    statusDescription.textContent =
+        "CodePilot AI has completed the available static checks.";
+
+    statusBox.appendChild(statusTitle);
+    statusBox.appendChild(statusDescription);
+    output.appendChild(statusBox);
+
+    const errorMatch = report.match(/^Error:\s*([^\n]+)/im);
+    const lineMatch = report.match(/Line Number:\s*([^\n]+)/i);
+    const columnMatch = report.match(/Column Number:\s*([^\n]+)/i);
+
+    if (errorMatch) {
+        let details = errorMatch[1];
+
+        if (lineMatch) {
+            details += " | Line: " + lineMatch[1];
+        }
+
+        if (columnMatch) {
+            details += " | Column: " + columnMatch[1];
+        }
+
+        addSection("Syntax Errors", details);
+    }
+
+    const warnings = report.match(/(?:Warning:|Possible Runtime Error:)[^\n]+/gi);
+
+    if (warnings && warnings.length > 0) {
+        const section = document.createElement("div");
+        section.className = "report-section";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Runtime Risks & Potential Issues";
+        section.appendChild(heading);
+
+        warnings.forEach(function(item) {
+            const issue = document.createElement("div");
+            issue.className = "issue-item";
+            issue.textContent = "⚠ " + item;
+            section.appendChild(issue);
+        });
+
+        output.appendChild(section);
+    }
+
+    const suggestionMatch = report.match(/Suggestion:\s*([\s\S]*)/i);
+
+    if (suggestionMatch) {
+        const suggestion = document.createElement("div");
+        suggestion.className = "suggestion-box";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "💡 Suggested Action";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = suggestionMatch[1].trim();
+
+        suggestion.appendChild(heading);
+        suggestion.appendChild(paragraph);
+        output.appendChild(suggestion);
+    }
+
+    if (!errorMatch && (!warnings || warnings.length === 0)) {
+        addSection(
+            "Syntax & Static Checks",
+            "No issues were identified by the available local checks."
+        );
+    }
+
+    if (/cannot reliably detect|cannot guarantee/i.test(report)) {
+        addSection(
+            "Detection Limitations",
+            "This tool checks selected code patterns. It cannot guarantee detection of every runtime or logical error."
+        );
+    }
+</script>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Test Case Generator | CodePilot AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fc;
+            color: #17213b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(20,30,60,0.05);
+        }
+
+        .logo {
+            color: #5145d8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #17213b;
+        }
+
+        .back-link {
+            color: #5145d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145d8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #788197;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .editor-card,
+        .result-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e9ecf5;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(30,40,80,0.04);
+            margin-bottom: 25px;
+        }
+
+        .editor-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+        }
+
+        .editor-heading h3 {
+            font-size: 16px;
+        }
+
+        .python-label {
+            background: #eef5ff;
+            color: #3266a8;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            resize: vertical;
+            padding: 20px;
+            border: 1px solid #dfe3ef;
+            border-radius: 11px;
+            background: #151c2e;
+            color: #e7eaff;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7163e9;
+            box-shadow: 0 0 0 3px rgba(113,99,233,0.12);
+        }
+
+        textarea::placeholder {
+            color: #8791a8;
+        }
+
+        .hint {
+            color: #8992a6;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #5145d8, #7566ed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(81,69,216,0.25);
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .result-card h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* Result Container */
+
+        .result-content {
+            background: #f5f7fc;
+            border: 1px solid #e5e8f1;
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        /* Result Headings */
+
+        .result-content h1,
+        .result-content h2,
+        .result-content h3,
+        .result-content h4 {
+            color: #5145d8;
+            margin: 20px 0 12px;
+        }
+
+        .result-content h1:first-child,
+        .result-content h2:first-child,
+        .result-content h3:first-child {
+            margin-top: 0;
+        }
+
+        /* Paragraphs */
+
+        .result-content p {
+            margin-bottom: 12px;
+        }
+
+        /* Lists */
+
+        .result-content ul,
+        .result-content ol {
+            padding-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .result-content li {
+            margin-bottom: 8px;
+        }
+
+        /* Tables */
+
+        .result-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .result-content th,
+        .result-content td {
+            border: 1px solid #dfe3ef;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .result-content th {
+            background: #eeedff;
+            color: #5145d8;
+            font-weight: 700;
+        }
+
+        /* Python Code Blocks */
+
+        .result-content pre {
+            background: #151c2e;
+            color: #e7eaff;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            white-space: pre;
+        }
+
+        .result-content pre code {
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            color: #e7eaff;
+        }
+
+        .result-content code {
+            font-family: Consolas, monospace;
+            background: #e9eaff;
+            color: #5145d8;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .result-content pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        /* Blockquotes */
+
+        .result-content blockquote {
+            border-left: 4px solid #7163e9;
+            padding-left: 15px;
+            color: #788197;
+            margin: 15px 0;
+        }
+
+        .result-content hr {
+            border: none;
+            border-top: 1px solid #dfe3ef;
+            margin: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        /* Mobile Responsive Design */
+
+        @media(max-width: 600px) {
+            header {
+                padding: 16px 5%;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .editor-card,
+            .result-card {
+                padding: 17px;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+
+            .result-content {
+                padding: 14px;
+                font-size: 13px;
+            }
+
+            .result-content table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .back-link {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/" class="logo">CodePilot <span>AI.</span></a>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="tag">✦ AI TEST CASE GENERATOR</div>
+
+    <h1>Generate Test Cases for Your Python Code</h1>
+
+    <p class="description">
+        Testing helps you find problems before running your program.
+        Submit your Python code and let AI generate test cases
+        for normal, edge and boundary conditions.
+    </p>
+
+    {% if error_message %}
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <div class="editor-card">
+
+        <div class="editor-heading">
+            <h3>Enter Your Code</h3>
+            <span class="python-label">🐍 Python</span>
+        </div>
+
+        <form action="{{ url_for('test_cases') }}" method="POST">
+
+            <textarea
+                id="code"
+                name="code"
+                placeholder="Paste your Python code here..."
+                required>{{ code or '' }}</textarea>
+
+            <p class="hint">
+                Supported language: Python only.
+                Generate test cases for different input conditions.
+            </p>
+
+            <div class="button-row">
+                <button type="submit">
+                    ☷ Generate Test Cases →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if formatted_report %}
+
+    <div class="result-card">
+
+        <h2>☷ Generated Test Cases</h2>
+
+        <div class="result-content">
+            {{ formatted_report | safe }}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    CodePilot AI | AI-Powered Python Code Analysis & Automation Platform
+</footer>
+
+</body>
+</html>

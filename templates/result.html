@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis Results - CodePilot AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .next-tools {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .recommendation {
+            max-width: 650px;
+            margin: 25px auto;
+            padding: 22px;
+            background: #f5f4ff;
+            border: 1px solid #dcd6ff;
+            border-radius: 12px;
+        }
+
+        .recommendation h3 {
+            color: #5141bd;
+        }
+
+        .recommendation button {
+            margin-top: 12px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #6655df;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .tool-grid form {
+            margin: 0;
+        }
+
+        .tool-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 95px;
+            padding: 12px 8px;
+            background: #ffffff;
+            border: 1px solid #e1e5f0;
+            border-radius: 10px;
+            color: #17213b;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tool-box:hover {
+            border-color: #6655df;
+            background: #f5f4ff;
+            transform: translateY(-2px);
+        }
+
+        .tool-icon {
+            font-size: 23px;
+            margin-bottom: 6px;
+        }
+
+        .source-preview {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #151c2e;
+            border: 1px solid #29334c;
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .source-preview h3 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .source-code {
+            display: block;
+            width: 100%;
+            min-height: 250px;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 15px;
+            background: #151c2e;
+            color: #e7eaff;
+            border: 1px solid #39445e;
+            border-radius: 8px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow: auto;
+            resize: vertical;
+            tab-size: 4;
+        }
+
+        .issue-card {
+            max-width: 850px;
+            margin: 15px auto;
+            padding: 18px;
+            background: #fff8f0;
+            border: 1px solid #f1dfc9;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .issue-card h4 {
+            margin-bottom: 12px;
+        }
+
+        .issue-card p {
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .status-message {
+            margin: 15px auto;
+        }
+
+        @media (max-width: 600px) {
+            .tool-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .source-preview {
+                padding: 14px;
+            }
+
+            .source-code {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>CodePilot AI</h1>
+    <h2>Code Analysis Report</h2>
+
+    <p>Review your Python code analysis and detected issues below.</p>
+
+    <!-- ANALYSIS STATUS -->
+
+    {% if result["status"] == "success" %}
+
+        <h3 style="color: green;">
+            ✓ Analysis Successful
+        </h3>
+
+        <p class="status-message">{{ result["message"] }}</p>
+
+    {% else %}
+
+        <h3 style="color: red;">
+            ✕ Syntax Error Detected
+        </h3>
+
+        <p class="status-message">{{ result["message"] }}</p>
+
+        <p>
+            <strong>Error Line:</strong>
+            {{ result["line"] or "Not available" }}
+        </p>
+
+    {% endif %}
+
+
+    <!-- CODE QUALITY ANALYSIS -->
+
+    <h3>Code Quality Analysis (Ruff)</h3>
+
+    {% if result["status"] == "error" %}
+
+        <p>
+            Ruff analysis was skipped because the Python code
+            contains a syntax error.
+        </p>
+
+    {% elif result["quality_issues"] %}
+
+        {% for issue in result["quality_issues"] %}
+
+            <div class="issue-card">
+
+                <h4>
+                    {{ issue["title"] }}
+                    ({{ issue["code"] }})
+                </h4>
+
+                {% if issue.get("line") %}
+                    <p>
+                        <strong>Line:</strong>
+                        {{ issue["line"] }}
+                    </p>
+                {% endif %}
+
+                <p>
+                    <strong>Explanation:</strong>
+                    {{ issue["message"] }}
+                </p>
+
+                <p>
+                    <strong>Suggested Fix:</strong>
+                    {{ issue["suggestion"] }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <p>
+            <strong>Note:</strong>
+            Ruff identifies code-quality and style issues.
+            These warnings do not necessarily mean your program
+            has a runtime error.
+        </p>
+
+    {% else %}
+
+        <p style="color: green;">
+            ✓ No code quality issues found!
+        </p>
+
+    {% endif %}
+
+
+    <!-- SOURCE CODE PREVIEW -->
+
+    <div class="source-preview">
+
+        <h3>Source Code Preview</h3>
+
+        <textarea
+            id="sourceCodePreview"
+            class="source-code"
+            readonly
+            spellcheck="false"
+            rows="15">{{ code | e }}</textarea>
+
+    </div>
+
+
+    <!-- RECOMMENDED NEXT ACTION -->
+
+    <div class="recommendation">
+
+        <h3>Recommended Next Action</h3>
+
+        {% if result["status"] == "error" %}
+
+            <h2>🔧 Fix My Code</h2>
+
+            <p>
+                Your Python code contains a syntax error.
+                Correct the error before running your program.
+            </p>
+
+            <form action="{{ url_for('fix') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit">Fix My Code →</button>
+            </form>
+
+        {% else %}
+
+            <h2>🐞 Find Errors</h2>
+
+            <p>
+                Syntax validation is successful.
+                Next, check your program for possible runtime risks
+                and suspicious coding patterns.
+            </p>
+
+            {% if result["quality_issues"] %}
+                <p>
+                    Ruff also identified code-quality issues.
+                    Review those separately above.
+                </p>
+            {% endif %}
+
+            <form action="{{ url_for('bugs') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit">Find Errors →</button>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- OTHER FEATURES -->
+
+    <div class="next-tools">
+
+        <h3>Want to do something else?</h3>
+
+        <p>
+            You can also choose any other feature.
+            Your Python code will be sent automatically.
+        </p>
+
+        <div class="tool-grid">
+
+            <form action="{{ url_for('bugs') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">🐞</span>
+                    Find Errors
+                </button>
+            </form>
+
+            <form action="{{ url_for('fix') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">🔧</span>
+                    Fix My Code
+                </button>
+            </form>
+
+            <form action="{{ url_for('explain') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">📖</span>
+                    Explain My Code
+                </button>
+            </form>
+
+            <form action="{{ url_for('test_cases') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">📋</span>
+                    Generate Test Cases
+                </button>
+            </form>
+
+            <form action="{{ url_for('execute_tests') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">▶️</span>
+                    Run Tests
+                </button>
+            </form>
+
+            <form action="{{ url_for('complexity') }}" method="POST">
+                <textarea name="code" hidden>{{ code }}</textarea>
+                <button type="submit" class="tool-box">
+                    <span class="tool-icon">📊</span>
+                    Analyze Complexity
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('analyze') }}" class="start-btn">
+        Analyze Another Code
+    </a>
+
+    <br><br>
+
+    <a href="{{ url_for('home') }}" class="start-btn">
+        Back to Home
+    </a>
+
+</body>
+</html>
