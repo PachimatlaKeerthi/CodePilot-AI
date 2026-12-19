@@ -1,4 +1,3 @@
-
 # AI-Powered Python Code Analysis and Automation Platform
 
 CodePilot AI is a Flask-based web application that helps developers analyze, understand, debug, and test Python code using AI assistance and static analysis tools.
@@ -12,6 +11,10 @@ CodePilot AI is a Flask-based web application that helps developers analyze, und
 - **Test Case Generation:** Generates test cases for supported Python functions.
 - **Automatic Test Execution:** Runs generated tests using Pytest.
 - **Complexity Analysis:** Measures code complexity and maintainability using Radon.
+
+## Security Note
+
+The application executes submitted Python code to run tests. Code execution is not fully sandboxed. Use only trusted code and keep the application running locally. Do not expose it publicly for arbitrary code execution.
 
 ## Technologies Used
 
@@ -69,6 +72,16 @@ python app.py
 
 Open http://127.0.0.1:5000 in your browser.
 
+## Running Tests
+
+Run automated tests using:
+
+```bash
+pytest -v
+```
+
+Note: Gemini API tests require a configured API key.
+
 ## Project Structure
 
 ```text
@@ -77,24 +90,36 @@ CodePilot-AI/
 ├── code_analyzer.py
 ├── gemini_assistant.py
 ├── complexity_analyzer.py
-├── requirements.txt
 ├── test_runner.py
+├── test_complexity.py
+├── test_gemini.py
+├── test_ruff.py
+├── requirements.txt
 ├── templates/
 ├── static/
 ├── .gitignore
+├── homepage.png
 └── README.md
 ```
 
+## Limitations
+
+- AI-generated suggestions may not always be correct.
+- Static analysis cannot detect every possible runtime error.
+- Test case generation supports a limited range of Python functions.
+- Code execution is not fully sandboxed.
+
 ## Future Enhancements
 
-- Secure isolated code execution
-- Support for additional programming languages
-- Improved debugging and reporting
-- Downloadable analysis reports
+- Secure isolated code execution.
+- Support for additional programming languages.
+- Improved debugging and reporting.
+- Downloadable analysis reports.
 
 ## Author
 
 Developed as an academic and portfolio project.
+
 ## Application Screenshot
 
 ![CodePilot AI Homepage](homepage.png)
