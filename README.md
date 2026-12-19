@@ -95,3 +95,6 @@ CodePilot-AI/
 ## Author
 
 Developed as an academic and portfolio project.
+## Application Screenshot
+
+![CodePilot AI Homepage](homepage.png)
