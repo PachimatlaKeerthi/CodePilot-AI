@@ -33,47 +33,42 @@ client = (
 # ==========================================
 
 def generate_ai_response(prompt):
-
     if client is None:
         raise RuntimeError(
             "Gemini API key is missing. Local fallback will be used."
         )
 
-    for attempt in range(3):
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=prompt
+        )
 
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=prompt
-            )
+        if not response.text:
+            raise RuntimeError("Gemini returned an empty response.")
 
-            if not response.text:
-                raise RuntimeError("Gemini returned an empty response.")
+        return response.text
 
-            return response.text
+    except Exception as error:
+        error_message = str(error).lower()
+        error_code = getattr(error, "code", None)
 
-        except Exception as error:
+        if (
+            "resource_exhausted" in error_message
+            or "quota" in error_message
+            or "free_tier_requests" in error_message
+            or error_code == 429
+        ):
+            raise RuntimeError(
+                "Gemini free-tier quota request limit reached."
+            ) from error
 
-            error_message = str(error).lower()
-            error_code = getattr(error, "code", None)
+        if "timeout" in error_message or "timed out" in error_message:
+            raise RuntimeError(
+                "Gemini request timed out. Local fallback will be used."
+            ) from error
 
-            if (
-                "resource_exhausted" in error_message
-                or "quota" in error_message
-                or "free_tier_requests" in error_message
-                or error_code == 429
-            ):
-                raise RuntimeError(
-                    "Gemini free-tier quota request limit reached."
-                ) from error
-
-            if error_code in (500, 502, 503, 504):
-
-                if attempt < 2:
-                    time.sleep(2 * (attempt + 1))
-                    continue
-
-            raise
+        raise
 
 def is_ai_unavailable_error(error):
     message = str(error).lower()
