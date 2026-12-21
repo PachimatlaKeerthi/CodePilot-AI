@@ -7,9 +7,7 @@ import json
 import operator
 
 from dotenv import load_dotenv
-from google import genai
-
-
+from google.genai import types
 # ==========================================
 # 1. LOAD GEMINI API KEY
 # ==========================================
@@ -19,7 +17,13 @@ load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 
 # Do not stop the Flask application if the key is missing.
-client = genai.Client(api_key=api_key) if api_key else None
+client = (
+    genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=30000)
+    )
+    if api_key else None
+)
 
 
 # ==========================================
@@ -69,9 +73,7 @@ def generate_ai_response(prompt):
 
             raise
 
-
 def is_ai_unavailable_error(error):
-
     message = str(error).lower()
     error_code = getattr(error, "code", None)
 
@@ -82,6 +84,7 @@ def is_ai_unavailable_error(error):
             "quota",
             "free_tier_requests",
             "unavailable",
+            "timeout",
             "api key is missing",
             "gemini api key",
             "service unavailable",
