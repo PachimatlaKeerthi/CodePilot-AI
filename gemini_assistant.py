@@ -7,7 +7,9 @@ import json
 import operator
 
 from dotenv import load_dotenv
+from google import genai
 from google.genai import types
+
 # ==========================================
 # 1. LOAD GEMINI API KEY
 # ==========================================
