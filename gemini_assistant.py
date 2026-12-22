@@ -40,7 +40,7 @@ def generate_ai_response(prompt):
 
     try:
         response = client.models.generate_content(
-            model="gemini-3.8-flash",
+            model="gemini-helium",
             contents=prompt
         )
 
